@@ -28,4 +28,4 @@ jobs:
       - name: Autobuild
         uses: github/codeql-action/autobuild@d2aacf54c2fbc910db8d7ec338fdb54ea48c692d
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@d2aacf54c2fbc910db8d7ec338fdb54ea48c692d
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934
