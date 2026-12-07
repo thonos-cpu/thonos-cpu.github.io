@@ -23,8 +23,8 @@
     "test:all": "npm run test:security && npm run test:unit && npm run check && npm run lint && npm run build && npm run test:site && npm run test:browser"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.6",
-    "astro": "^7.4.13",
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.4.14",
     "lenis": "^1",
     "lightningcss": "^1.33.0",
     "pyodide": "^314.0.8",
@@ -38,7 +38,7 @@
     "@fontsource-variable/geist": "^5",
     "@fontsource-variable/geist-mono": "^5",
     "@types/sanitize-html": "^2",
-    "@types/sql.js": "^1.4.11",
+    "@types/sql.js": "^1.16.1",
     "eslint": "^10",
     "eslint-plugin-astro": "^3",
     "github-markdown-css": "^5",
@@ -46,7 +46,7 @@
     "prettier-plugin-astro": "^1.1",
     "typescript": "^5",
     "typescript-eslint": "^8",
-    "@playwright/test": "1.65.1",
-    "@axe-core/playwright": "4.14.0"
+    "@playwright/test": "1.65.2",
+    "@axe-core/playwright": "4.14.1"
   }
 }
