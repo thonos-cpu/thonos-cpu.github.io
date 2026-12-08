@@ -1,0 +1,30 @@
+name: Temporary dependency repair
+on:
+  push:
+    branches:
+      - 'dependabot/npm_and_yarn/minor-and-patch-e462fac299'
+    paths:
+      - '.github/workflows/temporary-dependency-repair.yml'
+permissions:
+  contents: write
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 22
+      - run: |
+          npm update cross-spawn minimatch --package-lock-only --ignore-scripts
+          npm audit fix --package-lock-only --ignore-scripts
+          npm audit --audit-level=high
+          npm ci --ignore-scripts
+          npm ls cross-spawn minimatch
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add package-lock.json package.json
+          git rm .github/workflows/temporary-dependency-repair.yml
+          git commit -m "fix(deps): resolve npm audit vulnerabilities"
+          git push
