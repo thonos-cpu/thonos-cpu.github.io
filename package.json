@@ -19,6 +19,7 @@
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0",
     "test:browser": "playwright test",
+    "test:wcag": "playwright test wcag.spec.mjs --project=chromium --project=mobile-chromium",
     "test:unit": "node --experimental-strip-types --test tests/unit/*.test.mjs",
     "test:all": "npm run test:security && npm run test:unit && npm run check && npm run lint && npm run build && npm run test:site && npm run test:browser"
   },
