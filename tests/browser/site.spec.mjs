@@ -169,3 +169,45 @@ test('all internal navigation URLs remain on this origin', async ({ page }) => {
     expect(new URL(href, page.url()).origin).toBe(new URL(page.url()).origin);
   }
 });
+
+test('constellation hover keeps a repository node stable and clears on exit', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => {
+    const proto = window.CanvasRenderingContext2D.prototype;
+    const clearRect = proto.clearRect;
+    const arc = proto.arc;
+    window.__constellationArcs = [];
+    proto.clearRect = function (...args) {
+      if (this.canvas.matches('[data-constellation-canvas]')) window.__constellationArcs = [];
+      return clearRect.apply(this, args);
+    };
+    proto.arc = function (x, y, radius, ...args) {
+      if (this.canvas.matches('[data-constellation-canvas]')) {
+        window.__constellationArcs.push({ x, y, radius });
+      }
+      return arc.call(this, x, y, radius, ...args);
+    };
+  });
+  await page.goto('/');
+  const canvas = page.locator('[data-constellation-canvas]');
+  const tip = page.locator('[data-constellation-tip]');
+  await canvas.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => page.evaluate(() => window.__constellationArcs.length))
+    .toBeGreaterThan(3);
+  await page.waitForTimeout(1200);
+  const bounds = await canvas.boundingBox();
+  const node = await page.evaluate(() => window.__constellationArcs[3]);
+  await page.mouse.move(bounds.x + node.x, bounds.y + node.y);
+  await expect(tip).toBeVisible();
+  const label = await tip.locator('strong').textContent();
+  const position = await tip.evaluate((element) => element.style.transform);
+  await page.waitForTimeout(1000);
+  await page.mouse.move(bounds.x + node.x + 2, bounds.y + node.y + 2);
+  await expect(tip).toBeVisible();
+  await expect(tip.locator('strong')).toHaveText(label);
+  expect(await tip.evaluate((element) => element.style.transform)).toBe(position);
+  await page.mouse.move(10, 10);
+  await expect(tip).toBeHidden();
+});
