@@ -122,6 +122,26 @@ function fmt(d: string) {
   </article>
 </Base>
 
+<script>
+  const scrollRegions = document.querySelectorAll<HTMLElement>(
+    '.project__readme pre, .project__readme table',
+  );
+  const updateScrollRegions = () => {
+    scrollRegions.forEach((region) => {
+      if (region.scrollWidth > region.clientWidth || region.scrollHeight > region.clientHeight) {
+        region.tabIndex = 0;
+      } else {
+        region.removeAttribute('tabindex');
+      }
+    });
+  };
+  updateScrollRegions();
+  const observer = new ResizeObserver(updateScrollRegions);
+  scrollRegions.forEach((region) => observer.observe(region));
+  void document.fonts.ready.then(updateScrollRegions);
+  document.querySelector('.project__readme')?.addEventListener('load', updateScrollRegions, true);
+</script>
+
 <style>
   .project {
     padding-top: clamp(7rem, 14vh, 10rem);
@@ -248,5 +268,9 @@ function fmt(d: string) {
   }
   .project__readme.markdown-body :global(a) {
     color: var(--accent);
+  }
+  :global([data-theme='dark']) .project__readme.markdown-body :global(a[href]:not(:has(img))) {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
   }
 </style>
