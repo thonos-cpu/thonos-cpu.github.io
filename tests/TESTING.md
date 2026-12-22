@@ -14,6 +14,7 @@ The checks run on pull requests, pushes to main, and scheduled refreshes. This d
 - `npm run test:site`
 - `npx playwright install chromium firefox webkit`
 - `npm run test:browser`
+- `npm run test:wcag` (desktop and mobile Chromium, both themes, all production project pages)
 - `npm run test:all`
 
 Browser tests use the built `dist/` output and start the local preview server. They cover Chromium, Firefox, WebKit and mobile Chromium.
@@ -34,7 +35,7 @@ Browser tests use the built `dist/` output and start the local preview server. T
 | Astro check                 | Type checking                                                                  |
 | Build and output assertions | Valid production generation, assets and links                                  |
 | Playwright                  | Navigation, JavaScript playground, theme, assistant, mobile and error recovery |
-| axe-core                    | Automated WCAG 2.x A/AA checks                                                 |
+| axe-core                    | Automated WCAG 2.2 A/AA checks; independent workflow fails on violations       |
 | Lighthouse                  | Accessibility, performance, SEO and best-practice budgets                      |
 
 ## Caveats
