@@ -169,19 +169,22 @@ if (root && canvas && payloadEl) {
       n.vx += -n.x * 0.004 * (n.isHub ? 3 : 1);
       n.vy += -n.y * 0.004 * (n.isHub ? 3 : 1);
 
-      if (pointer.active && n !== dragging) {
+      if (pointer.active && n !== dragging && n !== hovered) {
         const dx = n.x + cx - pointer.x;
         const dy = n.y + cy - pointer.y;
         const d2 = dx * dx + dy * dy;
         if (d2 < 14000 && d2 > 0.01) {
-          const f = 1600 / d2;
+          const f = 1600 / Math.max(d2, 400);
           const d = Math.sqrt(d2);
           n.vx += (dx / d) * f;
           n.vy += (dy / d) * f;
         }
       }
 
-      if (n === dragging) continue;
+      if (n === dragging || n === hovered) {
+        n.vx = n.vy = 0;
+        continue;
+      }
       n.vx *= 0.86;
       n.vy *= 0.86;
       n.x += n.vx * alpha;
@@ -262,6 +265,7 @@ if (root && canvas && payloadEl) {
   let running = false;
   function frame() {
     if (alpha > 0.02) alpha *= 0.992;
+    if (pointer.active && !dragging) updateHover();
     step();
     draw();
     raf = requestAnimationFrame(frame);
@@ -337,6 +341,15 @@ if (root && canvas && payloadEl) {
     return { x: e.clientX - rect.left, y: e.clientY - rect.top };
   }
 
+  function updateHover() {
+    const hit = pick(pointer.x, pointer.y);
+    if (hovered === hit) return;
+    hovered = hit;
+    canvas!.style.cursor = hit ? 'pointer' : 'grab';
+    if (hit) moveTip(hit);
+    else if (tip) tip.hidden = true;
+  }
+
   canvas.addEventListener('pointermove', (e) => {
     const { x, y } = pointerPos(e);
     pointer.x = x;
@@ -350,11 +363,7 @@ if (root && canvas && payloadEl) {
       moveTip(dragging);
       return;
     }
-    const hit = pick(x, y);
-    hovered = hit;
-    canvas!.style.cursor = hit ? 'pointer' : 'grab';
-    if (hit) moveTip(hit);
-    else if (tip) tip.hidden = true;
+    updateHover();
     if (reduceMotion) draw();
   });
 
@@ -385,6 +394,7 @@ if (root && canvas && payloadEl) {
     pointer.active = false;
     pointer.x = pointer.y = -9999;
     hovered = null;
+    canvas!.style.cursor = 'grab';
     if (tip) tip.hidden = true;
     if (reduceMotion) draw();
   });
@@ -395,6 +405,7 @@ if (root && canvas && payloadEl) {
     clearTimeout(rt);
     rt = window.setTimeout(() => {
       size();
+      if (hovered) moveTip(hovered);
       alpha = Math.max(alpha, 0.4);
       if (reduceMotion) draw();
     }, 150);
